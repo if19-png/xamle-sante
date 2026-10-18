@@ -1,0 +1,14 @@
+PHOTOS DU SITE (facultatif)
+
+Place ici tes photos, avec exactement ces noms :
+
+  hero.jpg    Photo d'arrière-plan de la bannière d'accueil (1600 x 900 environ).
+              Choisis une photo sobre : la bannière la recouvre d'un voile vert.
+  equipe.jpg  Photo à côté du texte "Une santé plus proche de chacun" (1000 x 700 environ).
+
+Sans ces fichiers, le site s'affiche quand même (dégradé vert, et la photo est simplement masquée).
+
+Conseils :
+  - Pèse chaque photo moins de 300 Ko (compresse-la sur https://squoosh.app) : le brief demande un site léger en 3G.
+  - Prends des photos libres de droits (Unsplash, Pexels), vérifie la licence et cite la source dans le README.
+  - Évite les photos de vrais patients identifiables.

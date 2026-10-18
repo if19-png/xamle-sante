@@ -65,8 +65,7 @@ public class AnnuaireService {
         boolean geo = lat != null && lon != null;
         Map<String, Object> p = new HashMap<>();
         StringBuilder sql = new StringBuilder("""
-                SELECT e.id, e.nom, e.type, e.adresse, e.telephone, e.services, e.ouvert_24h,
-                       ST_Y(e.position::geometry) AS latitude, ST_X(e.position::geometry) AS longitude,
+                SELECT e.id, e.nom, e.type, e.adresse, e.telephone, e.services, e.ouvert_24h AS ouvert24h,                       ST_Y(e.position::geometry) AS latitude, ST_X(e.position::geometry) AS longitude,
                 """);
         if (geo) {
             sql.append("ST_Distance(e.position, ").append(POINT).append(") AS distance_m ");
