@@ -1,0 +1,20 @@
+@startuml
+actor Patient
+participant "Application React" as App
+participant "API Spring Boot" as API
+database PostgreSQL
+actor Professionnel
+
+Patient -> App : choisit un spécialiste, une date, le mode
+App -> API : POST /api/patient/rendez-vous
+API -> PostgreSQL : INSERT rendez_vous + paiement EN_ATTENTE
+API --> App : rendez-vous + identifiant de paiement
+alt visio : paiement
+  Patient -> App : paie 1 000 FCFA (Wave simulé)
+  App -> API : POST /api/patient/paiements/{id}/payer
+  API -> PostgreSQL : paiement = PAYE, lienVideo généré
+end
+Professionnel -> API : POST /api/pro/rendez-vous/{id}/confirmer
+API -> PostgreSQL : statut = CONFIRME
+API --> App : statut + lien de visioconférence
+@enduml

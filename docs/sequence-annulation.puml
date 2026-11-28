@@ -1,0 +1,18 @@
+@startuml
+actor Patient
+participant "Application React" as App
+participant "API Spring Boot" as API
+database PostgreSQL
+actor Professionnel
+
+Patient -> App : clique sur Annuler le rendez-vous
+App -> API : POST /api/patient/rendez-vous/{id}/annuler
+alt rendez-vous du patient, futur, DEMANDE ou CONFIRME
+  API -> PostgreSQL : statut = ANNULE ; paiement EN_ATTENTE -> ECHOUE
+  API -> PostgreSQL : INSERT notification (professionnel)
+  API --> App : 204 No Content
+else sinon : 404, 403 ou 409
+  API --> App : erreur + message
+end
+App --> Patient : rendez-vous marqué « Annulé »
+@enduml

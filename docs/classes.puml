@@ -1,41 +1,132 @@
 @startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
 enum Role { ADMIN PROFESSIONNEL PATIENT MODERATEUR }
+enum StatutRendezVous { DEMANDE CONFIRME ANNULE TERMINE }
+enum StatutPaiement { EN_ATTENTE PAYE ECHOUE }
 enum StatutValidation { BROUILLON EN_ATTENTE VALIDE REJETE }
 
-class Utilisateur { id; email; motDePasse; nom; prenom; telephone; role; actif }
-class Professionnel { id; bio; photoUrl; position: Point; statutValidation; motifRejet; consultationVideo }
-class Specialite { id; nom }
-class Langue { id; nom }
-class Etablissement { id; nom; type; adresse; services; ouvert24h; position: Point }
-class Horaire { jourSemaine; heureDebut; heureFin }
-class Avis { note; commentaire }
-class RendezVous { id; dateHeure; type; statut; lienVideo; motif }
-class Paiement { id; montant; statut; referenceWave }
-class ServiceUrgence { type; disponible24h }
-class SosLog { position: Point; telephoneDest; smsEnvoye }
-class Quartier { id; nom; zone: MultiPolygon }
-class Signalement { id; symptome; description; statut }
-class Alerte { niveau; titre; message; expireLe }
-class Campagne { type; titre; lieu; position: Point; dateDebut; dateFin }
-class RappelSms { envoiPrevuLe; statut }
-class Notification { titre; contenu; lue }
+class Utilisateur {
+  - id : Long
+  - email : String
+  - motDePasse : String
+  - nom : String
+  - prenom : String
+  - telephone : String
+  - role : Role
+  - actif : boolean
+}
+class Professionnel {
+  - id : Long
+  - bio : String
+  - photoUrl : String
+  - position : Point
+  - statutValidation : StatutValidation
+  - motifRejet : String
+  - consultationVideo : boolean
+}
+class Specialite {
+  - id : Long
+  - nom : String
+}
+class Langue {
+  - id : Long
+  - nom : String
+}
+class Etablissement {
+  - id : Long
+  - nom : String
+  - type : String
+  - adresse : String
+  - services : String
+  - ouvert24h : boolean
+  - position : Point
+}
+class Horaire {
+  - jourSemaine : int
+  - heureDebut : Time
+  - heureFin : Time
+}
+class Avis {
+  - note : int
+  - commentaire : String
+}
+class RendezVous {
+  - id : Long
+  - dateHeure : LocalDateTime
+  - type : String
+  - statut : String
+  - lienVideo : String
+  - motif : String
+}
+class Paiement {
+  - id : Long
+  - montant : int
+  - statut : String
+  - referenceWave : String
+}
+class ServiceUrgence {
+  - type : String
+  - disponible24h : boolean
+}
+class SosLog {
+  - position : Point
+  - telephoneDest : String
+  - smsEnvoye : boolean
+}
+class Quartier {
+  - id : Long
+  - nom : String
+  - zone : MultiPolygon
+}
+class Signalement {
+  - id : Long
+  - symptome : String
+  - description : String
+  - statut : String
+}
+class Alerte {
+  - niveau : String
+  - titre : String
+  - message : String
+  - expireLe : LocalDateTime
+}
+class Campagne {
+  - type : String
+  - titre : String
+  - lieu : String
+  - position : Point
+  - dateDebut : LocalDate
+  - dateFin : LocalDate
+}
+class RappelSms {
+  - envoiPrevuLe : LocalDateTime
+  - statut : String
+}
+class Notification {
+  - titre : String
+  - contenu : String
+  - lue : boolean
+}
 
 Utilisateur --> Role
 Utilisateur "1" -- "0..1" Professionnel
 Professionnel --> StatutValidation
-Professionnel "N" -- "1" Specialite
-Professionnel "N" -- "0..1" Etablissement
-Professionnel "N" -- "N" Langue
-Professionnel "1" -- "N" Horaire
-Professionnel "1" -- "N" Avis
-Utilisateur "1" -- "N" RendezVous : patient
-Professionnel "1" -- "N" RendezVous
-RendezVous "1" -- "0..1" Paiement
-Etablissement "1" -- "N" ServiceUrgence
-Quartier "1" -- "N" Signalement
-Quartier "1" -- "N" Alerte
+Professionnel "*" -- "1" Specialite
+Professionnel "*" -- "0..1" Etablissement
+Professionnel "*" -- "*" Langue
+Professionnel "1" *-- "*" Horaire
+Professionnel "1" *-- "*" Avis
+Utilisateur "1" -- "*" RendezVous : patient
+Professionnel "1" -- "*" RendezVous
+RendezVous "1" *-- "0..1" Paiement
+RendezVous --> StatutRendezVous
+Paiement --> StatutPaiement
+Etablissement "1" -- "*" ServiceUrgence
+Quartier "1" -- "*" Signalement
+Quartier "1" -- "*" Alerte
 note right of Signalement : AUCUN lien vers Utilisateur\n(anonymat garanti)
-Campagne "1" -- "N" RappelSms
-Utilisateur "1" -- "N" RappelSms
-Utilisateur "1" -- "N" Notification
+Campagne "1" -- "*" RappelSms
+Utilisateur "1" -- "*" RappelSms
+Utilisateur "1" -- "*" Notification
 @enduml

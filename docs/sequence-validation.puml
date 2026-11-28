@@ -1,20 +1,21 @@
 @startuml
 actor Professionnel
-actor Admin
-participant "API" as API
+participant "API Spring Boot" as API
 database PostgreSQL
+actor Administrateur
 
 Professionnel -> API : PUT /api/pro/mon-profil
 API -> PostgreSQL : statut = BROUILLON
 Professionnel -> API : POST /api/pro/mon-profil/soumettre
 API -> PostgreSQL : statut = EN_ATTENTE
-Admin -> API : GET /api/admin/professionnels/en-attente
-alt validé
-  Admin -> API : POST .../{id}/valider
-  API -> PostgreSQL : statut = VALIDE (public)
-else rejeté
-  Admin -> API : POST .../{id}/rejeter {motif}
+Administrateur -> API : GET /api/admin/professionnels/en-attente
+alt profil conforme
+  Administrateur -> API : POST /api/admin/professionnels/{id}/valider
+  API -> PostgreSQL : statut = VALIDE (visible dans l'annuaire)
+else profil refusé
+  Administrateur -> API : POST /api/admin/professionnels/{id}/rejeter {motif}
   API -> PostgreSQL : statut = REJETE + motif
 end
 API -> PostgreSQL : INSERT notification (professionnel)
+API --> Administrateur : 200 OK
 @enduml

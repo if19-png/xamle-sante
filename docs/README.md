@@ -14,7 +14,8 @@ Diagrammes UML du projet. Les sources PlantUML (`.puml`) sont dans ce dossier, l
 ## Diagrammes de séquence
 ![SOS](img/sequence-sos.png)
 ![Validation d'un profil](img/sequence-validation.png)
-![Rendez-vous en visio avec paiement](img/sequence-rendez-vous.png)
+![Rendez-vous en visio avec paiement et confirmation](img/sequence-rendez-vous.png)
+![Annulation d'un rendez-vous](img/sequence-annulation.png)
 
 ## Architecture
 ![Architecture](img/architecture.png)
