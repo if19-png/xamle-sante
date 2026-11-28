@@ -135,3 +135,111 @@ hr { border: 0; border-top: 1px solid var(--bord); }
   .sos-bouton { animation: none; }
   .tuile { transition: none; }
 }
+<<<<<<< HEAD
+=======
+
+/* ---------- Résultat SOS ---------- */
+.doux { color: var(--doux); font-size: .85rem; }
+.sos-statut { display: flex; align-items: center; gap: .9rem; border-left: 6px solid var(--vert); }
+.sos-statut.ko-bande { border-left-color: var(--rouge); }
+.sos-statut-icone { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  font-size: 1.4rem; font-weight: 800; color: #fff; background: var(--vert); flex-shrink: 0; }
+.ko-bande .sos-statut-icone { background: var(--rouge); }
+.bulle-sms { background: var(--menthe); border: 1px solid var(--bord); border-radius: 16px 16px 16px 4px;
+  padding: .8rem 1rem; font-size: .92rem; word-break: break-word; max-width: 100%; }
+.sos-titre { margin: 1rem 0 .5rem; }
+.sos-urgence { display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.sos-droite { display: flex; align-items: center; gap: .6rem; }
+.btn-appel { background: var(--vert); color: #fff; text-decoration: none; padding: .45rem 1rem; border-radius: 999px;
+  font-weight: 600; font-size: .9rem; }
+.btn-appel:hover { background: var(--vert-fonce); }
+
+/* ---------- Objets de santé flottants ---------- */
+body { background-image:
+  radial-gradient(circle at 0% 20%, rgba(20, 184, 166, .13), transparent 38%),
+  radial-gradient(circle at 100% 70%, rgba(11, 122, 91, .12), transparent 40%);
+  background-attachment: fixed; }
+.page, .pied { position: relative; z-index: 1; }
+.flot-marge { position: fixed; top: 64px; bottom: 0; width: calc((100vw - 1040px) / 2); pointer-events: none; z-index: 0; }
+.flot-g { left: 0; } .flot-d { right: 0; }
+.flot { position: absolute; width: min(var(--t), 62%); aspect-ratio: 1; transform: translate(-50%, -50%);
+  filter: drop-shadow(0 8px 10px rgba(7, 92, 69, .22)); animation: flotte var(--d) ease-in-out var(--r) infinite; }
+.flot svg { width: 100%; height: 100%; display: block; }
+@keyframes flotte {
+  0%, 100% { transform: translate(-50%, -50%) translateY(0) rotate(var(--rot)); }
+  50% { transform: translate(-50%, -50%) translateY(-20px) rotate(calc(var(--rot) * -0.6)); }
+}
+@media (max-width: 1240px) { .flot-marge { display: none; } }
+
+.flot-hero { position: absolute; top: 0; right: 0; bottom: 0; width: 42%; z-index: 1; pointer-events: none; }
+.flot-hero .flot { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .28)); }
+@media (max-width: 760px) { .flot-hero { width: 100%; opacity: .22; } }
+@media (prefers-reduced-motion: reduce) { .flot { animation: none; } }
+
+.sos-statut.simule-bande { border-left-color: #f59e0b; }
+.simule-bande .sos-statut-icone { background: #f59e0b; }
+
+/* ---------- Fiche spécialiste : photo, avis, horaires ---------- */
+.fiche-tete { display: flex; align-items: center; gap: .9rem; margin-bottom: .4rem; }
+.fiche-tete h2 { margin: 0 0 .15rem; }
+.avatar { border-radius: 50%; object-fit: cover; flex-shrink: 0; border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgba(7, 92, 69, .25); }
+.avatar-ini { display: inline-grid; place-items: center; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, var(--vert), var(--turquoise, #14b8a6)); }
+.etoiles { color: #f59e0b; letter-spacing: 1px; }
+.etoiles-vide { color: #d1d5db; }
+.repli { margin: .5rem 0; border-top: 1px solid var(--bord, #e5e7eb); padding-top: .4rem; }
+.repli summary { cursor: pointer; font-weight: 600; color: var(--vert); }
+.horaires-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .3rem .9rem; margin-top: .5rem; }
+.horaire-ligne { display: flex; justify-content: space-between; gap: .6rem; font-size: .92rem; }
+.avis-bloc { margin-top: .5rem; }
+.avis-ligne { padding: .4rem 0; border-bottom: 1px dashed var(--bord, #e5e7eb); }
+.avis-ligne p { margin: .2rem 0 0; }
+.avis-form { margin-top: .7rem; }
+.choix-note { display: flex; gap: .2rem; margin: .3rem 0; }
+.etoile-btn { background: none; border: none; color: #d1d5db; font-size: 1.8rem; line-height: 1; padding: 0 .1rem; cursor: pointer; }
+.etoile-btn.actif { color: #f59e0b; }
+.photo-saisie { display: flex; align-items: center; gap: .8rem; }
+.photo-saisie input { flex: 1; }
+.horaire-edit { display: flex; align-items: center; gap: .6rem; margin: .3rem 0; flex-wrap: wrap; }
+.horaire-edit label { min-width: 110px; margin: 0; }
+.horaire-edit input[type=time] { width: auto; }
+
+/* ---------- Page des établissements ---------- */
+.etab-filtres input { width: 100%; margin-bottom: .6rem; }
+.etab-chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.chip { background: #fff; color: var(--vert); border: 1.5px solid var(--bord); border-radius: 999px; padding: .35rem .9rem;
+  font-size: .9rem; font-weight: 600; cursor: pointer; }
+.chip:hover { border-color: var(--vert); }
+.chip-actif { background: var(--vert); color: #fff; border-color: var(--vert); }
+.chip-n { opacity: .7; font-weight: 500; margin-left: .15rem; }
+.etab-grille { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.etab-map-boite { position: sticky; top: 76px; }
+.etab-map { height: 560px; border-radius: 14px; border: 1px solid var(--bord); box-shadow: var(--ombre); z-index: 0; }
+.etab-legende { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: .5rem; font-size: .85rem; color: var(--doux); }
+.etab-legende i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: .3rem; }
+.pin { display: grid; place-items: center; width: 30px; height: 30px; background: var(--c); border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 8px rgba(0, 0, 0, .35); transition: transform .2s; }
+.pin b { transform: rotate(45deg); color: #fff; font-size: 13px; }
+.pin-actif { transform: rotate(-45deg) scale(1.3); }
+.etab { cursor: pointer; transition: box-shadow .2s, border-color .2s; border: 2px solid transparent; }
+.etab:hover { box-shadow: 0 6px 18px rgba(7, 92, 69, .16); }
+.etab-actif { border-color: var(--vert); box-shadow: 0 6px 18px rgba(7, 92, 69, .2); }
+.etab-tete { display: flex; align-items: center; gap: .7rem; }
+.etab-titre { flex: 1; min-width: 0; }
+.etab-titre h2 { margin: 0 0 .1rem; font-size: 1.05rem; }
+.etab-pin { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; flex-shrink: 0; }
+.etab-puces { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 .2rem; }
+.puce { background: var(--menthe); color: var(--vert-fonce); border-radius: 999px; padding: .15rem .65rem; font-size: .82rem; }
+.etab-horaires { margin: .5rem 0; font-size: .92rem; }
+.badge-24 { background: #dcfce7; color: #166534; }
+.etab-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.btn-lien { border: 1.5px solid var(--vert); color: var(--vert); text-decoration: none; padding: .4rem 1rem; border-radius: 999px;
+  font-weight: 600; font-size: .9rem; }
+.btn-lien:hover { background: var(--menthe); }
+@media (max-width: 900px) {
+  .etab-grille { grid-template-columns: 1fr; }
+  .etab-map-boite { position: static; }
+  .etab-map { height: 340px; }
+}
+>>>>>>> main

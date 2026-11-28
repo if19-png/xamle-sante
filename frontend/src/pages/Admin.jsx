@@ -30,6 +30,37 @@ function Validation() {
   );
 }
 
+function Professionnels() {
+  const [liste, setListe] = useState([]);
+  const [msg, setMsg] = useState('');
+  const [ok, setOk] = useState('');
+  const charger = () => api.get('/api/admin/professionnels').then((r) => setListe(r.data)).catch((e) => setMsg(msgErreur(e)));
+  useEffect(() => { charger(); }, []);
+  const supprimer = async (p) => {
+    if (!window.confirm(`Supprimer définitivement Dr ${p.prenom} ${p.nom} ? Son profil, ses horaires, ses avis et ses rendez-vous seront supprimés et son compte sera désactivé.`)) return;
+    setMsg(''); setOk('');
+    try {
+      await api.delete(`/api/admin/professionnels/${p.id}`);
+      setOk(`Dr ${p.prenom} ${p.nom} a été supprimé.`);
+      charger();
+    } catch (e) { setMsg(msgErreur(e)); }
+  };
+  return (
+    <div className="carte"><h2>Tous les professionnels ({liste.length})</h2>
+      {msg && <p className="err">{msg}</p>}{ok && <p className="ok">{ok}</p>}
+      {liste.length === 0 && !msg && <p>Aucun professionnel.</p>}
+      <div className="defile"><table><tbody>
+        {liste.map((p) => (
+          <tr key={p.id}><td><b>Dr {p.prenom} {p.nom}</b><br /><small>{p.email}</small></td>
+            <td>{p.specialite}<br /><small>{p.etablissement || 'sans établissement'}</small></td>
+            <td><span className={`badge ${p.statutValidation}`}>{p.statutValidation}</span></td>
+            <td><button className="danger" onClick={() => supprimer(p)}>Supprimer</button></td></tr>
+        ))}
+      </tbody></table></div>
+    </div>
+  );
+}
+
 function Moderation() {
   const [liste, setListe] = useState([]);
   const [msg, setMsg] = useState('');
@@ -138,7 +169,7 @@ export default function Admin() {
   const { user } = useAuth();
   const estAdmin = user.role === 'ADMIN';
   const onglets = estAdmin
-    ? [['validation', 'Validation'], ['moderation', 'Modération'], ['dashboard', 'Tableau de bord'], ['publication', 'Alertes et campagnes'], ['users', 'Comptes']]
+    ? [['validation', 'Validation'], ['professionnels', 'Professionnels'], ['moderation', 'Modération'], ['dashboard', 'Tableau de bord'], ['publication', 'Alertes et campagnes'], ['users', 'Comptes']]
     : [['moderation', 'Modération']];
   const [tab, setTab] = useState(onglets[0][0]);
   return (
@@ -147,6 +178,7 @@ export default function Admin() {
         {onglets.map(([k, l]) => <button key={k} className={tab === k ? 'actif' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {tab === 'validation' && <Validation />}
+      {tab === 'professionnels' && <Professionnels />}
       {tab === 'moderation' && <Moderation />}
       {tab === 'dashboard' && <Dashboard />}
       {tab === 'publication' && <Publication />}

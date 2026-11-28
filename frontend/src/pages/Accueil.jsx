@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../api';
+<<<<<<< HEAD
+=======
+import Flottants from '../Flottants';
+>>>>>>> main
 import { Alerte, Bouclier, Calendrier, Eclair, Loupe, Pin, Pouls, Telephone } from '../icons';
 
 const ACTIONS = [
@@ -43,6 +47,10 @@ export default function Accueil() {
             <Link className="bouton urgence" to="/sos">SOS Urgence</Link>
           </div>
         </div>
+<<<<<<< HEAD
+=======
+        <Flottants variante="hero" />
+>>>>>>> main
         <svg className="hero-pouls" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">
           <polyline className="ligne-pouls"
             points="0,60 120,60 150,60 170,22 195,100 220,12 245,60 330,60 360,60 380,32 400,86 420,60 600,60" />

@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Circle, MapContainer, Marker, Popup, TileLayer, useMap } from 'react-leaflet';
 import api, { CENTRE, msgErreur } from '../api';
 import { useAuth } from '../auth';
+import { Avatar, AvisBloc, Etoiles, Horaires } from '../Fiche';
+import { Toast } from '../Retour';
 
 function Recentrer({ pos }) {
   const map = useMap();
@@ -9,22 +12,38 @@ function Recentrer({ pos }) {
   return null;
 }
 
+const deuxChiffres = (n) => String(n).padStart(2, '0');
+const formatLocal = (d) => `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}T${deuxChiffres(d.getHours())}:${deuxChiffres(d.getMinutes())}`;
+const demainNeufHeures = () => { const d = new Date(Date.now() + 86400000); d.setHours(9, 0, 0, 0); return formatLocal(d); };
+
 export default function Recherche() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [pos, setPos] = useState(CENTRE);
   const [geo, setGeo] = useState(false);
   const [specialites, setSpecialites] = useState([]);
   const [langues, setLangues] = useState([]);
   const [f, setF] = useState({ specialiteId: '', langueId: '', q: '', rayonKm: '', disponible: false });
   const [res, setRes] = useState([]);
+  const [comp, setComp] = useState({});
+  const [ouverts, setOuverts] = useState({});
   const [msg, setMsg] = useState('');
   const [rdv, setRdv] = useState(null);
-  const [rdvForm, setRdvForm] = useState({ dateHeure: '', type: 'PRESENTIEL', motif: '' });
+  const [rdvForm, setRdvForm] = useState({ dateHeure: demainNeufHeures(), type: 'PRESENTIEL', motif: '' });
+  const [rdvErr, setRdvErr] = useState('');
+  const [envoi, setEnvoi] = useState(false);
+  const [toast, setToast] = useState(null);
 
   useEffect(() => {
     api.get('/api/public/specialites').then((r) => setSpecialites(r.data)).catch(() => {});
     api.get('/api/public/langues').then((r) => setLangues(r.data)).catch(() => {});
   }, []);
+
+  const chargerComp = (liste) => {
+    if (!liste.length) return setComp({});
+    api.get('/api/public/professionnels/complements', { params: { ids: liste.map((x) => x.id).join(',') } })
+      .then((c) => setComp(c.data)).catch(() => {});
+  };
 
   const chercher = () => {
     const params = { lat: pos.lat, lon: pos.lon };
@@ -34,7 +53,11 @@ export default function Recherche() {
     if (f.rayonKm) params.rayonM = Number(f.rayonKm) * 1000;
     if (f.disponible) params.disponible = true;
     api.get('/api/public/professionnels', { params })
-      .then((r) => { setRes(r.data); setMsg(r.data.length ? '' : 'Aucun spécialiste trouvé avec ces critères.'); })
+      .then((r) => {
+        setRes(r.data);
+        setMsg(r.data.length ? '' : 'Aucun spécialiste trouvé avec ces critères.');
+        chargerComp(r.data);
+      })
       .catch((e) => setMsg(msgErreur(e)));
   };
   useEffect(() => { chercher(); }, [pos]); // eslint-disable-line
@@ -48,15 +71,44 @@ export default function Recherche() {
     );
   };
 
+  // Le bouton est visible pour tout le monde : on explique quoi faire si le compte ne convient pas.
+  const ouvrirRdv = (r) => {
+    if (!user) {
+      navigate('/connexion', { state: { message: 'Connectez-vous avec un compte patient pour prendre rendez-vous.' } });
+      return;
+    }
+    if (user.role !== 'PATIENT') {
+      setToast({ type: 'err', texte: 'Seuls les comptes patients peuvent prendre rendez-vous (compte actuel : ' + user.role.toLowerCase() + ').' });
+      return;
+    }
+    setRdvErr('');
+    setRdvForm({ dateHeure: demainNeufHeures(), type: 'PRESENTIEL', motif: '' });
+    setRdv(r);
+  };
+
   const reserver = async (e) => {
     e.preventDefault();
+    setRdvErr('');
+    if (!rdvForm.dateHeure || new Date(rdvForm.dateHeure) <= new Date()) {
+      setRdvErr('Choisissez une date et une heure dans le futur.');
+      return;
+    }
+    setEnvoi(true);
     try {
       const { data } = await api.post('/api/patient/rendez-vous', { professionnelId: rdv.id, ...rdvForm });
-      setMsg(data.type === 'VIDEO'
-        ? 'Demande créée. Réglez les frais de dossier (1 000 FCFA) dans « Mes RDV » pour confirmer la visio.'
-        : 'Demande envoyée. Le professionnel doit la confirmer (voir « Mes RDV »).');
       setRdv(null);
-    } catch (err) { setMsg(msgErreur(err)); }
+      setToast({
+        type: 'ok',
+        texte: data.type === 'VIDEO'
+          ? 'Demande créée. Réglez les frais de dossier (1 000 FCFA) dans « Mes RDV » pour confirmer la visio.'
+          : 'Demande envoyée. Le professionnel doit la confirmer.',
+        action: { label: 'Mes rendez-vous', onClick: () => navigate('/patient') },
+      });
+    } catch (err) {
+      setRdvErr(msgErreur(err));
+    } finally {
+      setEnvoi(false);
+    }
   };
 
   const maj = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
@@ -100,35 +152,55 @@ export default function Recherche() {
       </MapContainer>
 
       {res.map((r) => (
-        <div className="carte" key={r.id}>
-          <h2>Dr {r.prenom} {r.nom} <span className="badge">{r.specialite}</span></h2>
+        <div className="carte fiche" key={r.id}>
+          <div className="fiche-tete">
+            <Avatar prenom={r.prenom} nom={r.nom} url={r.photoUrl} />
+            <div>
+              <h2>Dr {r.prenom} {r.nom} <span className="badge">{r.specialite}</span></h2>
+              <Etoiles moyenne={comp[r.id]?.moyenne} total={comp[r.id]?.total} />
+            </div>
+          </div>
           <p>{r.etablissement || 'Établissement non précisé'}
             {r.distanceM != null && <> — <b>{(r.distanceM / 1000).toFixed(1)} km</b></>}</p>
           {r.langues && <p>Langues : {r.langues}</p>}
           {r.telephone && <p>Tél : {r.telephone}</p>}
           {r.bio && <p>{r.bio}</p>}
           {r.consultationVideo && <span className="badge">Consultation vidéo</span>}
-          {user?.role === 'PATIENT' && <div><button onClick={() => setRdv(r)}>Prendre rendez-vous</button></div>}
+          <details className="repli"><summary>Horaires</summary><Horaires horaires={comp[r.id]?.horaires} /></details>
+          <details className="repli" onToggle={(e) => setOuverts({ ...ouverts, [r.id]: e.target.open })}>
+            <summary>Avis des patients</summary>
+            {ouverts[r.id] && <AvisBloc proId={r.id} onChange={() => chargerComp(res)} />}
+          </details>
+          <div><button onClick={() => ouvrirRdv(r)}>Prendre rendez-vous</button></div>
         </div>
       ))}
 
       {rdv && (
-        <form className="carte" onSubmit={reserver}>
-          <h2>Rendez-vous avec Dr {rdv.prenom} {rdv.nom}</h2>
-          <label>Date et heure</label>
-          <input type="datetime-local" required value={rdvForm.dateHeure} onChange={(e) => setRdvForm({ ...rdvForm, dateHeure: e.target.value })} />
-          <label>Type</label>
-          <select value={rdvForm.type} onChange={(e) => setRdvForm({ ...rdvForm, type: e.target.value })}>
-            <option value="PRESENTIEL">En présentiel</option>
-            {rdv.consultationVideo && <option value="VIDEO">Visio (1 000 FCFA de frais de dossier)</option>}
-          </select>
-          <label>Motif</label>
-          <textarea value={rdvForm.motif} onChange={(e) => setRdvForm({ ...rdvForm, motif: e.target.value })} />
-          <button type="submit">Envoyer la demande</button>
-          <button type="button" className="sec" onClick={() => setRdv(null)}>Annuler</button>
-        </form>
+        <div className="modal-fond" onClick={() => !envoi && setRdv(null)}>
+          <form className="modal" role="dialog" aria-modal="true" aria-label="Prendre rendez-vous"
+            onClick={(e) => e.stopPropagation()} onSubmit={reserver}>
+            <h2>Rendez-vous avec Dr {rdv.prenom} {rdv.nom}</h2>
+            <p className="note">{rdv.specialite}{rdv.etablissement ? ` · ${rdv.etablissement}` : ''}</p>
+            <label>Date et heure</label>
+            <input type="datetime-local" required min={formatLocal(new Date())} value={rdvForm.dateHeure}
+              onChange={(e) => setRdvForm({ ...rdvForm, dateHeure: e.target.value })} />
+            <label>Type de consultation</label>
+            <select value={rdvForm.type} onChange={(e) => setRdvForm({ ...rdvForm, type: e.target.value })}>
+              <option value="PRESENTIEL">En présentiel</option>
+              {rdv.consultationVideo && <option value="VIDEO">Visio (1 000 FCFA de frais de dossier)</option>}
+            </select>
+            {!rdv.consultationVideo && <p className="note">Ce spécialiste ne propose pas la visioconsultation.</p>}
+            <label>Motif (facultatif)</label>
+            <textarea rows={3} value={rdvForm.motif} onChange={(e) => setRdvForm({ ...rdvForm, motif: e.target.value })} />
+            {rdvErr && <p className="err">{rdvErr}</p>}
+            <div className="actions">
+              <button type="submit" disabled={envoi}>{envoi ? 'Envoi…' : 'Envoyer la demande'}</button>
+              <button type="button" className="sec" disabled={envoi} onClick={() => setRdv(null)}>Annuler</button>
+            </div>
+          </form>
+        </div>
       )}
-      {!user && <p className="carte">Connectez-vous en tant que patient pour prendre rendez-vous.</p>}
+      <Toast toast={toast} onFermer={() => setToast(null)} />
     </>
   );
 }
