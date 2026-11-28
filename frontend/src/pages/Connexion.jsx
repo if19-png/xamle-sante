@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import api, { msgErreur } from '../api';
 import { useAuth } from '../auth';
 
@@ -9,6 +9,7 @@ export default function Connexion() {
   const [erreur, setErreur] = useState('');
   const { connecter } = useAuth();
   const navigate = useNavigate();
+  const info = useLocation().state?.message;
 
   const envoyer = async (e) => {
     e.preventDefault();
@@ -26,6 +27,7 @@ export default function Connexion() {
   return (
     <form className="carte" onSubmit={envoyer}>
       <h1>Connexion</h1>
+      {info && <p className="info">{info}</p>}
       <label>E-mail</label>
       <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
       <label>Mot de passe</label>

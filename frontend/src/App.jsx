@@ -1,4 +1,5 @@
-import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Cross } from './icons';
 import Flottants from './Flottants';
@@ -13,19 +14,33 @@ import Inscription from './pages/Inscription';
 import EspacePro from './pages/EspacePro';
 import EspacePatient from './pages/EspacePatient';
 import Admin from './pages/Admin';
+import { BandeauServeur, ErreurPage } from './Retour';
 
 function Prive({ roles, children }) {
   const { user } = useAuth();
-  if (!user) return <Navigate to="/connexion" />;
-  if (roles && !roles.includes(user.role)) return <p className="carte">Accès refusé pour ce rôle.</p>;
+  if (!user) return <Navigate to="/connexion" state={{ message: 'Connectez-vous pour accéder à cette page.' }} />;
+  if (roles && !roles.includes(user.role)) return <div className="carte"><h1>Accès refusé</h1><p>Ce compte n'a pas accès à cette page.</p><Link to="/">Retour à l'accueil</Link></div>;
   return children;
 }
 
 export default function App() {
   const { user, deconnecter } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+
+  // Jeton refusé par le serveur sur une page privée : on déconnecte proprement et on invite à se reconnecter.
+  useEffect(() => {
+    const h = () => {
+      deconnecter();
+      navigate('/connexion', { state: { message: 'Votre session a expiré, veuillez vous reconnecter.' } });
+    };
+    window.addEventListener('session-expiree', h);
+    return () => window.removeEventListener('session-expiree', h);
+  }, [deconnecter, navigate]);
+
   return (
     <>
+      <BandeauServeur />
       <Flottants />
       <header className="entete">
         <div className="entete-interne">
@@ -56,6 +71,7 @@ export default function App() {
       </header>
 
       <main className="page">
+        <ErreurPage key={location.pathname}>
         <Routes>
           <Route path="/" element={<Accueil />} />
           <Route path="/annuaire" element={<Recherche />} />
@@ -68,14 +84,15 @@ export default function App() {
           <Route path="/patient" element={<Prive roles={['PATIENT']}><EspacePatient /></Prive>} />
           <Route path="/pro" element={<Prive roles={['PROFESSIONNEL']}><EspacePro /></Prive>} />
           <Route path="/admin" element={<Prive roles={['ADMIN', 'MODERATEUR']}><Admin /></Prive>} />
-          <Route path="*" element={<p className="carte">Page introuvable.</p>} />
+          <Route path="*" element={<div className="carte"><h1>Page introuvable</h1><p>Cette adresse n'existe pas.</p><Link to="/">Retour à l'accueil</Link></div>} />
         </Routes>
+        </ErreurPage>
       </main>
 
       <footer className="pied">
         <div className="pied-interne">
           <span className="marque-pied"><Cross width={14} height={14} /> Xamlé Santé</span>
-          <span>Annuaire de santé de Ziguinchor · Projet UASZ, Licence 3 Ingénierie Informatique, 2025-2026</span>
+          <span>Annuaire de santé de Ziguinchor · Projet UASZ, Licence 3 Ingénierie Informatique, 2026-2027</span>
           <span>En cas d'urgence vitale, utilisez le bouton SOS ou contactez directement les services d'urgence.</span>
         </div>
       </footer>

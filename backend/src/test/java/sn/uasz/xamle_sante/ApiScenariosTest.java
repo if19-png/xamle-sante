@@ -278,6 +278,92 @@ class ApiScenariosTest {
                 "{\"professionnelId\":" + id + ",\"dateHeure\":\"" + dans(3) + "\",\"type\":\"PRESENTIEL\"}").statusCode());
     }
 
+    // ---------- Annulation d'un rendez-vous ----------
+
+    private String idRdv(HttpResponse<String> r) {
+        Matcher m = Pattern.compile("\"id\":(\\d+)").matcher(r.body());
+        assertTrue(m.find(), "identifiant du rendez-vous absent : " + r.body());
+        return m.group(1);
+    }
+
+    @Test @Order(5)
+    void lePatientPeutAnnulerSonRendezVousUneSeuleFoisEtUnAutreCompteNeLePeutPas() throws Exception {
+        String patient = connexion("patient@xamle.sn", MDP);
+        String pro = idSpecialiste(false);
+        HttpResponse<String> r = appel("POST", "/api/patient/rendez-vous", patient,
+                "{\"professionnelId\":" + pro + ",\"dateHeure\":\"" + dans(6) + "\",\"type\":\"PRESENTIEL\"}");
+        assertSucces(r, "rendez-vous à annuler");
+        String id = idRdv(r);
+
+        assertEquals(403, appel("POST", "/api/patient/rendez-vous/" + id + "/annuler",
+                connexion("pro1@xamle.sn", MDP), null).statusCode(), "un professionnel ne peut pas annuler");
+        assertEquals(401, appel("POST", "/api/patient/rendez-vous/" + id + "/annuler", null, null).statusCode());
+        assertSucces(appel("POST", "/api/patient/rendez-vous/" + id + "/annuler", patient, null), "annulation");
+        assertEquals(409, appel("POST", "/api/patient/rendez-vous/" + id + "/annuler", patient, null).statusCode(),
+                "on n'annule pas deux fois");
+        assertEquals(404, appel("POST", "/api/patient/rendez-vous/999999/annuler", patient, null).statusCode());
+        assertTrue(appel("GET", "/api/patient/rendez-vous", patient, null).body().contains("ANNULE"));
+    }
+
+    @Test @Order(6)
+    void unRendezVousEnVisioAnnuleNePeutPlusEtrePaye() throws Exception {
+        String patient = connexion("patient@xamle.sn", MDP);
+        String pro = idSpecialiste(true);
+        HttpResponse<String> r = appel("POST", "/api/patient/rendez-vous", patient,
+                "{\"professionnelId\":" + pro + ",\"dateHeure\":\"" + dans(7) + "\",\"type\":\"VIDEO\"}");
+        assertSucces(r, "rendez-vous vidéo à annuler");
+        String id = idRdv(r);
+        Matcher p = Pattern.compile("\"paiementId\":(\\d+)").matcher(r.body());
+        assertTrue(p.find());
+
+        assertSucces(appel("POST", "/api/patient/rendez-vous/" + id + "/annuler", patient, null), "annulation");
+        assertEquals(404, appel("POST", "/api/patient/paiements/" + p.group(1) + "/payer", patient, null).statusCode(),
+                "le paiement d'un rendez-vous annulé est refusé");
+    }
+
+    // ---------- Suppression d'un professionnel ----------
+
+    @Test @Order(32)
+    void lAdminSupprimeUnProfessionnelEtSesRendezVousSontRetires() throws Exception {
+        String admin = connexion("admin@xamle.sn", MDP);
+        String patient = connexion("patient@xamle.sn", MDP);
+        Set<String> avant = idsEnAttente(admin);
+        nouveauProSoumis();
+        Set<String> nouveaux = idsEnAttente(admin);
+        nouveaux.removeAll(avant);
+        assertFalse(nouveaux.isEmpty());
+        String id = nouveaux.iterator().next();
+        assertSucces(appel("POST", "/api/admin/professionnels/" + id + "/valider", admin, null), "validation");
+        assertSucces(appel("POST", "/api/patient/rendez-vous", patient,
+                "{\"professionnelId\":" + id + ",\"dateHeure\":\"" + dans(5) + "\",\"type\":\"PRESENTIEL\"}"), "rendez-vous");
+
+        HttpResponse<String> liste = appel("GET", "/api/admin/professionnels", admin, null);
+        assertEquals(200, liste.statusCode());
+        assertTrue(liste.body().contains("\"id\":" + id + ","), "le professionnel figure dans la liste de l'admin");
+
+        assertEquals(403, appel("DELETE", "/api/admin/professionnels/" + id, patient, null).statusCode());
+        assertEquals(403, appel("DELETE", "/api/admin/professionnels/" + id, connexion("moderateur@xamle.sn", MDP), null).statusCode());
+        assertEquals(200, get("/api/public/professionnels/" + id).statusCode());
+
+        assertSucces(appel("DELETE", "/api/admin/professionnels/" + id, admin, null), "suppression");
+        assertEquals(404, get("/api/public/professionnels/" + id).statusCode(), "plus visible dans l'annuaire");
+        assertFalse(appel("GET", "/api/admin/professionnels", admin, null).body().contains("\"id\":" + id + ","));
+        assertEquals(404, appel("DELETE", "/api/admin/professionnels/" + id, admin, null).statusCode(),
+                "suppression déjà faite");
+        assertEquals(200, appel("GET", "/api/patient/rendez-vous", patient, null).statusCode());
+    }
+
+    // ---------- Jeton invalide ----------
+
+    @Test @Order(35)
+    void unJetonInvalideNeBloquePasLesRoutesPubliquesMaisBloqueLesRoutesPrivees() throws Exception {
+        String perime = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.signature-invalide";
+        assertEquals(200, appel("GET", "/api/public/specialites", perime, null).statusCode());
+        assertEquals(200, appel("POST", "/api/public/sos", perime,
+                "{\"latitude\":12.5681,\"longitude\":-16.2719,\"telephoneDestinataire\":\"771234567\"}").statusCode());
+        assertEquals(401, appel("GET", "/api/me", perime, null).statusCode());
+    }
+
     // ---------- Recherche avancée ----------
 
     @Test @Order(40)
