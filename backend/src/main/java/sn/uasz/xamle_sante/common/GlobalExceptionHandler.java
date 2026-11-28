@@ -7,7 +7,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.jdbc.BadSqlGrammarException;
+
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -32,10 +32,5 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, String>> integrite(DataIntegrityViolationException e) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("message", "Donnée invalide : référence inexistante ou doublon"));
-    }
-    @ExceptionHandler(BadSqlGrammarException.class)
-    public ResponseEntity<Map<String, String>> sql(BadSqlGrammarException e) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("message", "Erreur SQL : " + e.getMostSpecificCause().getMessage()));
     }
 }

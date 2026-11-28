@@ -82,8 +82,7 @@ public class EpidemioService {
                        ST_X(ST_Centroid(q.zone::geometry)) AS longitude,
                        COUNT(*) AS nb
                 FROM signalement s JOIN quartier q ON q.id = s.quartier_id
-                WHERE s.statut = 'VALIDE' AND s.cree_le > LOCALTIMESTAMP - (:jours * INTERVAL '1 day') 
-                """);
+                WHERE s.statut = 'VALIDE' AND s.cree_le > LOCALTIMESTAMP - (:jours * INTERVAL '1 day') """);
         if (symptome != null && !symptome.isBlank()) {
             sql.append("AND s.symptome = :symptome ");
             p.put("symptome", symptome.trim().toUpperCase());

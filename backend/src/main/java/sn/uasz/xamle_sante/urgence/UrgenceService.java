@@ -27,10 +27,7 @@ public class UrgenceService {
     public record SosResponse(boolean smsEnvoye, String message, String erreur, List<UrgenceDto> urgences,
                               boolean simule) {}
 
-<<<<<<< HEAD
-=======
     /** Un seul résultat par établissement (les services d'urgence sont regroupés). */
->>>>>>> main
     /** Un établissement n'apparaît qu'une fois, avec la liste de ses services d'urgence. */
     public List<UrgenceDto> plusProches(double lat, double lon, int limite) {
         int n = Math.max(1, Math.min(limite, 20));

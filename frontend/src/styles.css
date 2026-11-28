@@ -135,8 +135,6 @@ hr { border: 0; border-top: 1px solid var(--bord); }
   .sos-bouton { animation: none; }
   .tuile { transition: none; }
 }
-<<<<<<< HEAD
-=======
 
 /* ---------- Résultat SOS ---------- */
 .doux { color: var(--doux); font-size: .85rem; }
@@ -242,4 +240,3 @@ body { background-image:
   .etab-map-boite { position: static; }
   .etab-map { height: 340px; }
 }
->>>>>>> main

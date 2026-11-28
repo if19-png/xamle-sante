@@ -34,40 +34,6 @@ function tokenValide(t) {
   }
 }
 
-<<<<<<< HEAD
-// Retourne le token seulement s'il est lisible et non expiré, sinon le supprime
-function tokenValide() {
-  const t = localStorage.getItem('token');
-  if (!t) return null;
-  try {
-    const p = JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    if (p.exp * 1000 < Date.now()) {
-      localStorage.removeItem('token');
-      return null;
-    }
-    return t;
-  } catch {
-    localStorage.removeItem('token');
-    return null;
-  }
-}
-
-api.interceptors.request.use((cfg) => {
-  const t = tokenValide();
-  if (t) cfg.headers.Authorization = `Bearer ${t}`;
-  return cfg;
-});
-
-// Si le serveur refuse le token (secret changé...), on l'oublie et on retente une fois sans lui
-api.interceptors.response.use(
-  (r) => r,
-  (e) => {
-    if (e.response?.status === 401 && localStorage.getItem('token') && !e.config.dejaRetente) {
-      localStorage.removeItem('token');
-      e.config.dejaRetente = true;
-      delete e.config.headers.Authorization;
-      return api.request(e.config);
-=======
 api.interceptors.request.use((cfg) => {
   debut();
   const t = localStorage.getItem('token');
@@ -109,16 +75,11 @@ api.interceptors.response.use(
       cfg._retryReseau = true;
       await pause(3000);
       return api(cfg);
->>>>>>> main
     }
     return Promise.reject(e);
   }
 );
 
-<<<<<<< HEAD
-export const msgErreur = (e) =>
-  e?.response?.data?.message || (e?.response ? `Erreur ${e.response.status}` : 'Serveur injoignable');
-=======
 // Message lisible pour l'utilisateur, jamais de détail technique.
 // (Les mots « Erreur » et « injoignable » sont utilisés par les pages pour colorer le message en rouge.)
 export const msgErreur = (e) => {
@@ -140,7 +101,6 @@ export const msgErreur = (e) => {
     default: return r.status >= 500 ? 'Erreur du serveur, réessayez dans un instant.' : `Erreur ${r.status}`;
   }
 };
->>>>>>> main
 
 export const CENTRE = { lat: 12.5681, lon: -16.2719 }; // Ziguinchor
 

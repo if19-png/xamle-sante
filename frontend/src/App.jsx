@@ -1,14 +1,8 @@
-<<<<<<< HEAD
-import { Link, NavLink, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
-import { useAuth } from './auth';
-import { Cross } from './icons';
-=======
 import { useEffect } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Cross } from './icons';
 import Flottants from './Flottants';
->>>>>>> main
 import Accueil from './pages/Accueil';
 import Recherche from './pages/Recherche';
 import Etablissements from './pages/Etablissements';
@@ -57,10 +51,7 @@ export default function App() {
           <nav>
             <NavLink to="/" end>Accueil</NavLink>
             <NavLink to="/annuaire">Annuaire</NavLink>
-<<<<<<< HEAD
-=======
             <NavLink to="/etablissements">Établissements</NavLink>
->>>>>>> main
             <NavLink to="/epidemio">Alertes santé</NavLink>
             <NavLink to="/campagnes">Campagnes</NavLink>
             {user?.role === 'PATIENT' && <NavLink to="/patient">Mes RDV</NavLink>}
@@ -84,10 +75,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Accueil />} />
           <Route path="/annuaire" element={<Recherche />} />
-<<<<<<< HEAD
-=======
           <Route path="/etablissements" element={<Etablissements />} />
->>>>>>> main
           <Route path="/sos" element={<Sos />} />
           <Route path="/epidemio" element={<Epidemio />} />
           <Route path="/campagnes" element={<Campagnes />} />
@@ -104,11 +92,7 @@ export default function App() {
       <footer className="pied">
         <div className="pied-interne">
           <span className="marque-pied"><Cross width={14} height={14} /> Xamlé Santé</span>
-<<<<<<< HEAD
-          <span>Annuaire de santé de Ziguinchor · Projet UASZ, Licence 3 Ingénierie Informatique, 2025-2026</span>
-=======
           <span>Annuaire de santé de Ziguinchor · Projet UASZ, Licence 3 Ingénierie Informatique, 2026-2027</span>
->>>>>>> main
           <span>En cas d'urgence vitale, utilisez le bouton SOS ou contactez directement les services d'urgence.</span>
         </div>
       </footer>
